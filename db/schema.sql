@@ -138,3 +138,14 @@ create table if not exists cash_closings (
   closed_by int references users(id),
   closed_at timestamptz not null default now()
 );
+
+-- Supabase exposes the public schema through its Data API. The app connects directly as the database owner,
+-- which bypasses row-level security, so turning it on with no policies blocks that API without affecting the app.
+do $$
+declare t text;
+begin
+  foreach t in array array['settings','users','categories','menu_items','orders','order_items','grab_imports',
+                           'grab_transactions','gofood_daily','expenses','cash_closings'] loop
+    execute format('alter table %I enable row level security', t);
+  end loop;
+end $$;
